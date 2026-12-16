@@ -1,0 +1,2245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MammamPress — WordPress-Vibe CMS & Mammam Language Builder</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome for WordPress-style Dashicons feel -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      /* Theme 1: WP Classic Midnight (Default) */
+      --admin-bg: #1d2327;
+      --admin-surface: #2c3338;
+      --admin-hover: #3c434a;
+      --admin-text: #f0f0f1;
+      --admin-muted: #a7aaad;
+      --accent: #2271b1;
+      --accent-hover: #135e96;
+      --accent-soft: rgba(34, 113, 177, 0.16);
+      --workspace-bg: #f0f0f1;
+      --card-bg: #ffffff;
+      --card-border: #dcdcde;
+      --card-text: #1d2327;
+      --card-muted: #50575e;
+      --topbar-bg: #1d2327;
+    }
+
+    body[data-theme="emerald"] {
+      /* Theme 2: Mammam Royal Emerald */
+      --admin-bg: #0c221c;
+      --admin-surface: #13332a;
+      --admin-hover: #1b463a;
+      --admin-text: #ecfdf5;
+      --admin-muted: #86efac;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.18);
+      --workspace-bg: #f0fdf4;
+      --card-bg: #ffffff;
+      --card-border: #bbf7d0;
+      --card-text: #064e3b;
+      --card-muted: #374151;
+      --topbar-bg: #091a15;
+    }
+
+    body[data-theme="sunset"] {
+      /* Theme 3: Sunset Editorial */
+      --admin-bg: #231715;
+      --admin-surface: #33221f;
+      --admin-hover: #472f2b;
+      --admin-text: #fff7ed;
+      --admin-muted: #fdba74;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --accent-soft: rgba(249, 115, 22, 0.18);
+      --workspace-bg: #fffaf5;
+      --card-bg: #ffffff;
+      --card-border: #fed7aa;
+      --card-text: #271c19;
+      --card-muted: #57534e;
+      --topbar-bg: #1a110f;
+    }
+
+    body[data-theme="daylight"] {
+      /* Theme 4: Clean Daylight Light */
+      --admin-bg: #ffffff;
+      --admin-surface: #f6f7f7;
+      --admin-hover: #eef0f2;
+      --admin-text: #1e293b;
+      --admin-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.12);
+      --workspace-bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --card-border: #cbd5e1;
+      --card-text: #0f172a;
+      --card-muted: #475569;
+      --topbar-bg: #ffffff;
+    }
+
+    .wp-admin-bar {
+      background-color: var(--topbar-bg);
+      color: var(--admin-text);
+      border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+    }
+
+    .wp-right-sidebar {
+      background-color: var(--admin-bg);
+      color: var(--admin-text);
+      border-left: 1px solid rgba(128, 128, 128, 0.2);
+    }
+
+    .wp-nav-item {
+      color: var(--admin-text);
+      transition: all 0.15s ease;
+    }
+
+    .wp-nav-item:hover {
+      background-color: var(--admin-hover);
+      color: var(--accent);
+    }
+
+    .wp-nav-item.active {
+      background-color: var(--accent);
+      color: #ffffff !important;
+      font-weight: 600;
+    }
+
+    .wp-submenu {
+      background-color: var(--admin-surface);
+    }
+
+    .workspace-area {
+      background-color: var(--workspace-bg);
+      color: var(--card-text);
+    }
+
+    .wp-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--card-text);
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: #ffffff;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn-accent:hover {
+      background-color: var(--accent-hover);
+    }
+    .btn-accent:active {
+      transform: scale(0.98);
+    }
+
+    .badge-accent {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(140, 140, 150, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(140, 140, 150, 0.7);
+    }
+
+    /* Drag and Drop Dropzone Highlights */
+    .drop-zone-active {
+      outline: 2px dashed var(--accent);
+      outline-offset: -4px;
+      background-color: var(--accent-soft);
+    }
+
+    .canvas-block {
+      position: relative;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .canvas-block:hover {
+      outline: 2px solid var(--accent);
+    }
+    .canvas-block.selected-block {
+      outline: 2px solid var(--accent);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Code Editor Line Numbers */
+    .code-editor-wrap {
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body data-theme="midnight" class="h-screen flex flex-col overflow-hidden select-none sm:select-auto">
+
+  <!-- TOP WORDPRESS ADMIN BAR -->
+  <header class="wp-admin-bar h-11 px-3 flex items-center justify-between z-40 shrink-0 text-xs sm:text-sm">
+    <!-- Left Admin Controls -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <button onclick="navigateTo('dashboard')" class="flex items-center gap-2 font-bold tracking-tight hover:opacity-80 px-1.5 py-1 rounded">
+        <span class="w-6 h-6 rounded-md flex items-center justify-center text-white font-mono text-xs font-extrabold shadow" style="background: var(--accent);">M</span>
+        <span class="hidden md:inline">MammamPress</span>
+      </button>
+
+      <div class="h-4 w-px bg-gray-600/40"></div>
+
+      <!-- Site Visit / Live Preview Toggle -->
+      <button onclick="openLiveSiteModal()" class="flex items-center gap-1.5 px-2.5 py-1 rounded hover:bg-white/10 transition" title="Preview Live Mammam Site">
+        <i class="fa-solid fa-house text-xs"></i>
+        <span class="hidden sm:inline font-medium" id="topbar-site-title">My Mammam Site</span>
+        <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-70"></i>
+      </button>
+
+      <!-- + New Quick Menu -->
+      <div class="relative group">
+        <button class="flex items-center gap-1.5 px-2.5 py-1 rounded hover:bg-white/10 transition">
+          <i class="fa-solid fa-plus text-xs"></i>
+          <span class="hidden md:inline">New</span>
+        </button>
+        <div class="hidden group-hover:block absolute left-0 top-full pt-1 w-44 z-50">
+          <div class="wp-card rounded-lg shadow-xl py-1 text-xs overflow-hidden">
+            <button onclick="quickNew('post')" class="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center gap-2">
+              <i class="fa-solid fa-thumbtack w-4 text-blue-500"></i> New Post
+            </button>
+            <button onclick="quickNew('page')" class="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center gap-2">
+              <i class="fa-solid fa-file-lines w-4 text-emerald-500"></i> New Page (Builder)
+            </button>
+            <button onclick="quickNew('mam')" class="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center gap-2">
+              <i class="fa-solid fa-code w-4 text-purple-500"></i> New .mam Script
+            </button>
+            <button onclick="quickNew('stack')" class="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center gap-2">
+              <i class="fa-solid fa-layer-group w-4 text-orange-500"></i> Import Any Stack
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mammam Runtime Engine Status Badge -->
+      <button onclick="navigateTo('mammam-ide')" class="hidden lg:flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono badge-accent">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Mammam Engine v2.4</span>
+      </button>
+    </div>
+
+    <!-- Right Admin Controls: 4-Color Theme Switcher, GitHub Export, AI Assistant & Right Sidebar Toggle -->
+    <div class="flex items-center gap-2">
+      <!-- 4-Color Theme Switcher -->
+      <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-black/15 border border-white/10" title="Switch Admin & Studio Theme (4 Colors)">
+        <span class="hidden xl:inline text-[11px] opacity-75 mr-1">Theme:</span>
+        <button onclick="setTheme('midnight')" data-theme-btn="midnight" class="w-4 h-4 rounded-full border-2 border-white shadow-sm transition transform hover:scale-110" style="background:#2271b1;" title="1. WP Classic Midnight"></button>
+        <button onclick="setTheme('emerald')" data-theme-btn="emerald" class="w-4 h-4 rounded-full border border-white/60 shadow-sm transition transform hover:scale-110" style="background:#10b981;" title="2. Mammam Royal Emerald"></button>
+        <button onclick="setTheme('sunset')" data-theme-btn="sunset" class="w-4 h-4 rounded-full border border-white/60 shadow-sm transition transform hover:scale-110" style="background:#f97316;" title="3. Sunset Editorial"></button>
+        <button onclick="setTheme('daylight')" data-theme-btn="daylight" class="w-4 h-4 rounded-full border border-gray-400 shadow-sm transition transform hover:scale-110" style="background:#f8fafc;" title="4. Clean Daylight Light"></button>
+      </div>
+
+      <!-- Export to GitHub Pages -->
+      <button onclick="exportForGitHub()" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-white/10 hover:bg-white/20 transition" title="Export Single-File Site Bundle for GitHub Pages">
+        <i class="fa-brands fa-github"></i>
+        <span class="hidden md:inline">GitHub Export</span>
+      </button>
+
+      <!-- AI Co-Pilot Drawer Toggle -->
+      <button onclick="toggleAIDrawer()" class="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold btn-accent shadow-sm">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <span>Mammam AI</span>
+      </button>
+
+      <!-- Mobile / Collapse Right Sidebar Toggle -->
+      <button onclick="toggleRightSidebar()" class="p-1.5 rounded hover:bg-white/10 transition" title="Toggle Right WordPress Menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN BODY SHELL (Workspace on Left/Center + WordPress Full Clone Navigation on RIGHT) -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- MAIN WORKSPACE VIEWPORT -->
+    <main id="workspace-viewport" class="workspace-area flex-1 overflow-y-auto p-4 sm:p-6 transition-colors duration-200">
+      <!-- Dynamic Content Injected Here by Router -->
+    </main>
+
+    <!-- AI CO-PILOT SLIDE-OVER PANEL (GitHub-Ready Client-Side + BYOK) -->
+    <aside id="ai-drawer" class="hidden w-full sm:w-96 wp-card border-l shadow-2xl flex flex-col z-30 shrink-0">
+      <div class="p-3.5 border-b flex items-center justify-between" style="border-color: var(--card-border);">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs" style="background: var(--accent);">
+            <i class="fa-solid fa-robot"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm leading-tight">Mammam AI Co-Pilot</h3>
+            <p class="text-[11px] opacity-70" id="ai-mode-label">GitHub Static Engine (Ready)</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1">
+          <button onclick="openAISettingsModal()" class="p-1.5 rounded hover:bg-gray-500/10 text-xs" title="Configure GitHub Pages / BYOK API Key">
+            <i class="fa-solid fa-key"></i>
+          </button>
+          <button onclick="toggleAIDrawer()" class="p-1.5 rounded hover:bg-gray-500/10 text-xs">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Prompt Chips -->
+      <div class="p-2 border-b flex gap-1.5 overflow-x-auto text-[11px]" style="border-color: var(--card-border);">
+        <button onclick="sendQuickAIPrompt('Build a modern SaaS Hero + Pricing block on my canvas')" class="px-2.5 py-1 rounded-full whitespace-nowrap badge-accent hover:opacity-80">
+          + Build Hero & Pricing
+        </button>
+        <button onclick="sendQuickAIPrompt('Write a Mammam (.mam) script to loop through published posts')" class="px-2.5 py-1 rounded-full whitespace-nowrap badge-accent hover:opacity-80">
+          Generate .mam Loop
+        </button>
+        <button onclick="sendQuickAIPrompt('Convert WordPress PHP loop to Mammam syntax')" class="px-2.5 py-1 rounded-full whitespace-nowrap badge-accent hover:opacity-80">
+          PHP → Mammam
+        </button>
+      </div>
+
+      <!-- Chat Messages -->
+      <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs">
+        <!-- Initial Welcome Message -->
+        <div class="p-3 rounded-xl bg-gray-500/10 space-y-2">
+          <div class="font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-sparkles text-amber-500"></i>
+            <span>Welcome to MammamPress AI!</span>
+          </div>
+          <p class="opacity-85 leading-relaxed">
+            I run 100% client-side so you can host this entire CMS on <strong>GitHub Pages</strong> with zero backend. Ask me to:
+          </p>
+          <ul class="list-disc pl-4 space-y-1 opacity-80">
+            <li>Generate & inject drag-and-drop page blocks</li>
+            <li>Write native <code>.mam</code> (Mammam) CMS scripts</li>
+            <li>Convert React, PHP, Python, or HTML into Mammam</li>
+            <li>Draft new CMS blog posts automatically</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Chat Input Form -->
+      <form onsubmit="handleAIChatSubmit(event)" class="p-3 border-t flex gap-2" style="border-color: var(--card-border);">
+        <input id="ai-chat-input" type="text" placeholder="Ask Mammam AI to build, code, or convert..." class="flex-1 px-3 py-2 text-xs rounded-lg border bg-transparent focus:outline-none focus:ring-2" style="border-color: var(--card-border); --tw-ring-color: var(--accent);" />
+        <button type="submit" class="px-3.5 py-2 rounded-lg text-xs font-semibold btn-accent">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </form>
+    </aside>
+
+    <!-- FULL WORDPRESS CLONE NAVIGATION SIDEBAR ON THE RIGHT -->
+    <aside id="wp-right-sidebar" class="wp-right-sidebar w-60 shrink-0 flex flex-col justify-between overflow-y-auto z-30 transition-all duration-200">
+      <div class="py-2">
+        <!-- WordPress-Style User / Site Badge -->
+        <div class="px-3 py-2.5 mb-1 border-b border-white/10 flex items-center justify-between">
+          <div class="flex items-center gap-2.5 overflow-hidden">
+            <img src="https://placehold.co/36x36/2271b1/ffffff?text=MP" alt="Admin" class="w-8 h-8 rounded-full shrink-0 border border-white/20" />
+            <div class="truncate">
+              <div class="text-xs font-bold truncate">admin@mammampress</div>
+              <div class="text-[10px] opacity-70 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Core: Mammam 2.4
+              </div>
+            </div>
+          </div>
+          <button onclick="collapseSidebarLabels()" class="hidden md:flex p-1.5 rounded hover:bg-white/10 opacity-75 hover:opacity-100" title="Collapse Menu">
+            <i id="collapse-icon" class="fa-solid fa-angles-right text-xs"></i>
+          </button>
+        </div>
+
+        <!-- WordPress Admin Menu Structure (Right Side) -->
+        <nav class="space-y-0.5 px-1.5 text-[13px]" id="wp-sidebar-nav">
+          <!-- Dashboard -->
+          <button onclick="navigateTo('dashboard')" data-nav="dashboard" class="wp-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-left">
+            <i class="fa-solid fa-gauge-high w-4 text-center"></i>
+            <span class="sidebar-label flex-1">Dashboard</span>
+          </button>
+
+          <div class="my-1.5 border-t border-white/10"></div>
+
+          <!-- Visual Website Builder (Drag & Drop) -->
+          <button onclick="navigateTo('builder')" data-nav="builder" class="wp-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-left">
+            <i class="fa-solid fa-cubes w-4 text-center"></i>
+            <span class="sidebar-label flex-1">Page Builder</span>
+            <span class="sidebar-label text-[10px] px-1.5 py-0.5 rounded bg-white/15 font-mono">Drag</span>
+          </button>
+
+          <!-- Mammam Language Explorer & IDE (Primary Language like PHP) -->
+          <button onclick="navigateTo('mammam-ide')" data-nav="mammam-ide" class="wp-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-left">
+            <i class="fa-solid fa-terminal w-4 text-center"></i>
+            <span class="sidebar-label flex-1">Mammam Studio</span>
+            <span class="sidebar-label text-[10px] px-1.5 py-0.5 rounded font-mono" style="background: var(--accent); color: #fff;">.mam</span>
+          </button>
+
+          <!-- Any-Stack Importer & Multi-Language Editor -->
+          <button onclick="navigateTo('stack-importer')" data-nav="stack-importer" class="wp-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-left">
+            <i class="fa-solid fa-file-import w-4 text-center"></i>
+            <span class="sidebar-label flex-1">Any-Stack Import</span>
+          </button>
+
+          <div class="my-1.5 border-t border-white/10"></div>
+
+          <!-- Posts (WordPress Classic) -->
+          <div>
+            <button onclick="navigateTo('posts')" data-nav="posts" class="wp-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-left">
+              <i class="fa-solid fa-thumbtack w-4 text-center"></i>
+              <span class="sidebar-label flex-1">Posts</span>
+              <span id="nav-post-count" class="sidebar-label text-[10px] px-1.5 py-0.5 rounded-full bg-white/15">3</span>
+            </button>
+          </div>
+
+          <!-- Media Library -->
+          <button onclick="navigateTo('media')" data-nav="media" class="wp-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-left">
+            <i class="fa-solid fa-photo-film w-4 text-center"></i>
+            <span class="sidebar-label flex-1">Media</span>
+          </button>
+
+          <!-- Pages -->
+          <button onclick="navigateTo('pages')" data-nav="pages" class="wp-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-left">
+            <i class="fa-solid fa-copy w-4 text-center"></i>
+            <span class="sidebar-label flex-1">Pages</span>
+          </button>
+
+          <!-- Comments -->
+          <button onclick="navigateTo('comments')" data-nav="comments" class="wp-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-left">
+            <i class="fa-solid fa-comments w-4 text-center"></i>
+            <span class="sidebar-label flex-1">Comments</span>
+            <span class="sidebar-label text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500 text-white font-bold">2</span>
+          </button>
+
+          <div class="my-1.5 border-t border-white/10"></div>
+
+          <!-- Appearance (4-Color Themes & Customizer) -->
+          <button onclick="navigateTo('appearance')" data-nav="appearance" class="wp-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-left">
+            <i class="fa-solid fa-paintbrush w-4 text-center"></i>
+            <span class="sidebar-label flex-1">Appearance</span>
+          </button>
+
+          <!-- Plugins (Stack Adapters) -->
+          <button onclick="navigateTo('plugins')" data-nav="plugins" class="wp-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-left">
+            <i class="fa-solid fa-plug w-4 text-center"></i>
+            <span class="sidebar-label flex-1">Plugins & Stacks</span>
+          </button>
+
+          <!-- Settings -->
+          <button onclick="navigateTo('settings')" data-nav="settings" class="wp-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-left">
+            <i class="fa-solid fa-sliders w-4 text-center"></i>
+            <span class="sidebar-label flex-1">Settings</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Sidebar Mammam Docs & GitHub Deploy Info -->
+      <div class="p-3 border-t border-white/10 text-[11px] sidebar-label space-y-2">
+        <div class="p-2.5 rounded-lg bg-white/5 border border-white/10">
+          <div class="font-semibold flex items-center justify-between mb-1">
+            <span>Mammam Core</span>
+            <span class="text-emerald-400 font-mono">100% Active</span>
+          </div>
+          <p class="opacity-70 text-[10px] leading-relaxed">
+            Primary server & template runtime replacing PHP with clean <code>&lt;?mam ?&gt;</code> syntax.
+          </p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MODAL: LIVE SITE PREVIEW -->
+  <div id="live-preview-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="wp-card w-full max-w-6xl h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-2.5 border-b flex items-center justify-between" style="border-color: var(--card-border);">
+        <div class="flex items-center gap-3">
+          <div class="flex gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+            <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+          </div>
+          <span class="text-xs font-mono px-2.5 py-0.5 rounded bg-gray-500/10">https://mammampress.github.io/site/</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="setPreviewWidth('100%')" class="p-1.5 rounded hover:bg-gray-500/10 text-xs" title="Desktop View"><i class="fa-solid fa-desktop"></i></button>
+          <button onclick="setPreviewWidth('768px')" class="p-1.5 rounded hover:bg-gray-500/10 text-xs" title="Tablet View"><i class="fa-solid fa-tablet-screen-button"></i></button>
+          <button onclick="setPreviewWidth('390px')" class="p-1.5 rounded hover:bg-gray-500/10 text-xs" title="Mobile View"><i class="fa-solid fa-mobile-screen"></i></button>
+          <button onclick="exportForGitHub()" class="px-3 py-1 rounded text-xs font-semibold btn-accent">
+            <i class="fa-solid fa-download mr-1"></i> Download HTML
+          </button>
+          <button onclick="closeModal('live-preview-modal')" class="p-1.5 rounded hover:bg-gray-500/10 text-sm">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+      <div class="flex-1 bg-gray-200 dark:bg-gray-900 overflow-auto flex justify-center p-2 sm:p-4">
+        <iframe id="live-preview-iframe" class="bg-white shadow-xl rounded-lg transition-all duration-300 h-full" style="width: 100%;"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AI BYOK / GITHUB SETTINGS -->
+  <div id="ai-settings-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="wp-card w-full max-w-md rounded-2xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--card-border);">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i class="fa-brands fa-github"></i> GitHub-Hosted AI Configuration
+        </h3>
+        <button onclick="closeModal('ai-settings-modal')" class="p-1 rounded hover:bg-gray-500/10"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="text-xs opacity-80 leading-relaxed">
+        MammamPress includes a built-in local synthesis engine that works offline or on GitHub Pages without API keys. Optionally, connect an OpenAI-compatible endpoint (stored only in your browser's <code>localStorage</code>).
+      </p>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">Provider Mode</label>
+          <select id="ai-provider-select" class="w-full p-2 rounded-lg border bg-transparent" style="border-color: var(--card-border);">
+            <option value="local">Built-in Mammam Local Synthesis Engine (Free / No Key)</option>
+            <option value="openai">OpenAI / OpenRouter / Custom BYOK Endpoint</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">API Endpoint URL</label>
+          <input id="ai-endpoint-input" type="text" value="https://api.openai.com/v1/chat/completions" class="w-full p-2 rounded-lg border bg-transparent font-mono" style="border-color: var(--card-border);" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Model Name</label>
+          <input id="ai-model-input" type="text" value="gpt-4o-mini" class="w-full p-2 rounded-lg border bg-transparent font-mono" style="border-color: var(--card-border);" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">API Key (Stored Locally)</label>
+          <input id="ai-key-input" type="password" placeholder="sk-..." class="w-full p-2 rounded-lg border bg-transparent font-mono" style="border-color: var(--card-border);" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('ai-settings-modal')" class="px-4 py-2 rounded-lg text-xs border" style="border-color: var(--card-border);">Cancel</button>
+        <button onclick="saveAISettings()" class="px-4 py-2 rounded-lg text-xs font-semibold btn-accent">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- CORE APPLICATION SCRIPT: MAMMAM LANGUAGE RUNTIME + CMS + DRAG-DROP BUILDER -->
+  <script>
+    /*************************************************************************
+     * 1. MAMMAM PROGRAMMING LANGUAGE (.mam) ENGINE & TRANSPILER
+     *    Designed as the primary server/template language (like PHP in WP)
+     *************************************************************************/
+    const MammamEngine = {
+      version: '2.4.0-core',
+
+      /**
+       * Evaluates standalone .mam code or HTML mixed with <?mam ... ?> blocks
+       */
+      execute(sourceCode, contextData = {}) {
+        try {
+          // Check if template mode (contains <?mam ... ?>) or pure .mam script
+          if (sourceCode.includes('<?mam')) {
+            return this.renderTemplate(sourceCode, contextData);
+          } else {
+            return this.runScript(sourceCode, contextData);
+          }
+        } catch (err) {
+          return `<div class="p-3 rounded-lg bg-rose-500/15 border border-rose-500 text-rose-600 font-mono text-xs">
+            <strong>Mammam Runtime Error:</strong> ${this.escapeHtml(err.message)}
+          </div>`;
+        }
+      },
+
+      /**
+       * Parses <?mam ... ?> tags just like <?php ... ?> in WordPress
+       */
+      renderTemplate(template, contextData) {
+        return template.replace(/<\?mam([\s\S]*?)\?>/g, (_, mamCode) => {
+          return this.runScript(mamCode, contextData);
+        });
+      },
+
+      /**
+       * Transpiles expressive Mammam syntax into sandboxed JS execution
+       * Syntax supported:
+       *   mam site_name = "MammamPress"
+       *   let count = 5
+       *   fn greet(name) { return "Hello " + name }
+       *   when count > 3 { render "<p>Many!</p>" }
+       *   each post in mam_loop("posts") { render ... }
+       *   render "<h1>" + site_name + "</h1>"
+       */
+      runScript(mamCode, contextData) {
+        let outputBuffer = [];
+
+        // Built-in WordPress-style Mammam CMS Standard Library
+        const stdLib = {
+          render: (...args) => {
+            outputBuffer.push(args.join(''));
+          },
+          echo: (...args) => {
+            outputBuffer.push(args.join(''));
+          },
+          mam_header: (title = state.siteTitle) => {
+            outputBuffer.push(`<header class="p-4 rounded-xl bg-slate-900 text-white flex justify-between items-center mb-4">
+              <strong class="text-lg">${title}</strong>
+              <span class="text-xs px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 font-mono">Powered by Mammam</span>
+            </header>`);
+          },
+          mam_footer: (copy = `© ${new Date().getFullYear()} ${state.siteTitle}`) => {
+            outputBuffer.push(`<footer class="p-4 mt-4 border-t text-xs text-slate-500 text-center">${copy}</footer>`);
+          },
+          mam_loop: (type = 'posts') => {
+            if (type === 'posts') return state.posts.filter(p => p.status === 'Published');
+            if (type === 'pages') return state.pages;
+            if (type === 'media') return state.media;
+            return [];
+          },
+          mam_site: (key) => {
+            const map = {
+              title: state.siteTitle,
+              tagline: state.siteTagline,
+              theme: state.theme,
+              language: 'Mammam v2.4'
+            };
+            return map[key] || '';
+          },
+          mam_card: (title, body, badge = 'Mammam') => {
+            return `<div class="p-4 rounded-xl border border-slate-200 bg-white shadow-sm mb-3">
+              <div class="flex justify-between items-center mb-1">
+                <h4 class="font-bold text-slate-900">${title}</h4>
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-mono">${badge}</span>
+              </div>
+              <p class="text-sm text-slate-600">${body}</p>
+            </div>`;
+          }
+        };
+
+        // Transpile Mammam keywords to JavaScript
+        let jsCode = mamCode
+          // Comments // or #
+          .replace(/^\s*#(.*)$/gm, '//$1')
+          // `mam x = 10` -> `let x = 10`
+          .replace(/\bmam\s+([a-zA-Z_$][\w$]*)\s*=/g, 'let $1 =')
+          // `fn name(args) {` -> `function name(args) {`
+          .replace(/\bfn\s+([a-zA-Z_$][\w$]*)\s*\(/g, 'function $1(')
+          // `each item in list {` -> `for (let item of list) {`
+          .replace(/\beach\s+([a-zA-Z_$][\w$]*)\s+in\s+([^\{\n]+)\{/g, 'for (let $1 of $2) {')
+          // `when condition {` -> `if (condition) {`
+          .replace(/\bwhen\s+([^\{\n]+)\{/g, 'if ($1) {');
+
+        const scopeKeys = [...Object.keys(stdLib), ...Object.keys(contextData)];
+        const scopeVals = [...Object.values(stdLib), ...Object.values(contextData)];
+
+        const runner = new Function(...scopeKeys, `"use strict";\n${jsCode}`);
+        runner(...scopeVals);
+
+        return outputBuffer.join('\n');
+      },
+
+      escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+    };
+
+    /*************************************************************************
+     * 2. APPLICATION STATE & PERSISTENCE (localStorage)
+     *************************************************************************/
+    const DEFAULT_STATE = {
+      theme: 'midnight',
+      currentRoute: 'builder',
+      siteTitle: 'MammamPress Studio',
+      siteTagline: 'Next-Gen CMS Powered by the Mammam Language',
+      posts: [
+        {
+          id: 101,
+          title: 'Why Mammam Replaces PHP in Modern CMS Architecture',
+          author: 'admin',
+          category: 'Mammam Core',
+          status: 'Published',
+          date: '2026-12-15',
+          excerpt: 'Discover how <?mam ?> tags unify reactive components and server-side CMS loops in a single clean syntax.'
+        },
+        {
+          id: 102,
+          title: 'Importing React, Python & PHP into One Visual Canvas',
+          author: 'admin',
+          category: 'Multi-Stack',
+          status: 'Published',
+          date: '2026-12-14',
+          excerpt: 'Bring any legacy or modern stack into MammamPress and edit visually with drag-and-drop blocks.'
+        },
+        {
+          id: 103,
+          title: 'Deploying Zero-Backend CMS Sites to GitHub Pages',
+          author: 'admin',
+          category: 'Tutorials',
+          status: 'Published',
+          date: '2026-12-12',
+          excerpt: 'Export your entire MammamPress site and AI assistant as a self-contained static bundle.'
+        }
+      ],
+      pages: [
+        { id: 1, title: 'Home Page', slug: '/', status: 'Published', updated: 'Just now' },
+        { id: 2, title: 'Mammam Language Docs', slug: '/docs', status: 'Published', updated: '2 hours ago' },
+        { id: 3, title: 'Showcase & Stack Hub', slug: '/showcase', status: 'Draft', updated: 'Yesterday' }
+      ],
+      media: [
+        { id: 1, name: 'mammam-hero-banner.png', url: 'https://placehold.co/600x360/2271b1/ffffff?text=MammamPress+Hero', type: 'image/png', size: '142 KB' },
+        { id: 2, name: 'emerald-architecture.png', url: 'https://placehold.co/600x360/10b981/ffffff?text=Mammam+Engine+v2.4', type: 'image/png', size: '98 KB' },
+        { id: 3, name: 'sunset-editorial-card.png', url: 'https://placehold.co/600x360/f97316/ffffff?text=Multi-Stack+Builder', type: 'image/png', size: '115 KB' }
+      ],
+      comments: [
+        { id: 1, author: 'Sarah Dev', post: 'Why Mammam Replaces PHP...', text: 'The <?mam mam_loop("posts") ?> syntax is so much cleaner than WP_Query!', status: 'Approved' },
+        { id: 2, author: 'Alex Rivera', post: 'Importing React, Python & PHP...', text: 'Imported my old WordPress theme header in 10 seconds. Amazing!', status: 'Pending' }
+      ],
+      plugins: [
+        { id: 'mam-core', name: 'Mammam Core Runtime (.mam)', desc: 'Primary template & server execution engine.', active: true, badge: 'Core' },
+        { id: 'stack-php', name: 'WordPress PHP Bridge', desc: 'Auto-transpiles legacy <?php ?> loops to Mammam.', active: true, badge: 'Stack' },
+        { id: 'stack-react', name: 'React / JSX Component Wrapper', desc: 'Embeds JSX components inside visual builder blocks.', active: true, badge: 'Stack' },
+        { id: 'stack-py', name: 'Python Jinja2 / Flask Importer', desc: 'Converts Jinja templates into native Mammam templates.', active: false, badge: 'Stack' },
+        { id: 'gh-deploy', name: 'GitHub Pages Static Exporter', desc: 'Bundles Mammam runtime + CSS into 1 portable HTML file.', active: true, badge: 'Deploy' }
+      ],
+      canvasBlocks: [
+        {
+          id: 'blk-1',
+          type: 'hero',
+          title: 'Build Anything with MammamPress',
+          subtitle: 'The WordPress-inspired CMS powered by the Mammam programming language. Drag, drop, or import any stack.',
+          ctaText: 'Explore Mammam Language',
+          bgStyle: 'gradient'
+        },
+        {
+          id: 'blk-2',
+          type: 'mammam-loop',
+          heading: 'Latest Articles (Live Mammam Loop)',
+          mamCode: `<?mam
+mam count = mam_loop("posts").length
+render "<p class='text-xs uppercase tracking-wider font-mono text-blue-600 mb-3'>Rendered dynamically via Mammam (" + count + " posts)</p>"
+each post in mam_loop("posts") {
+  render mam_card(post.title, post.excerpt, post.category)
+}
+?>`
+        },
+        {
+          id: 'blk-3',
+          type: 'features',
+          heading: 'Universal Stack Compatibility',
+          col1Title: 'Mammam First',
+          col1Text: 'Clean, expressive .mam templates replace clunky legacy syntax with native CMS hooks.',
+          col2Title: 'Import Any Language',
+          col2Text: 'Paste PHP, React JSX, HTML, Vue, or Python templates and edit them side-by-side.',
+          col3Title: 'GitHub Hosted AI',
+          col3Text: 'Built-in client-side AI co-pilot synthesizes blocks and Mammam scripts with zero server setup.'
+        }
+      ],
+      selectedBlockId: 'blk-1',
+      ideCode: `# Welcome to Mammam Studio (.mam)
+# Mammam is the primary language of MammamPress (like PHP for WordPress)
+
+mam site = mam_site("title")
+mam posts = mam_loop("posts")
+
+mam_header(site + " — Live Playground")
+
+render "<div class='p-4 rounded-xl bg-blue-50 border border-blue-200 mb-4'>"
+render "  <h2 class='font-bold text-blue-900 text-lg'>Active CMS Posts: " + posts.length + "</h2>"
+render "  <p class='text-sm text-blue-700'>Looping directly from your MammamPress database:</p>"
+render "</div>"
+
+fn format_badge(cat) {
+  return "★ " + cat
+}
+
+each item in posts {
+  when item.status == "Published" {
+    render mam_card(item.title, item.excerpt, format_badge(item.category))
+  }
+}
+
+mam_footer("Compiled & Executed by Mammam Engine v2.4")`
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('mammampress_state_v1');
+        if (saved) {
+          return { ...DEFAULT_STATE, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.warn('State load fallback:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('mammampress_state_v1', JSON.stringify(state));
+        const postBadge = document.getElementById('nav-post-count');
+        if (postBadge) postBadge.textContent = state.posts.length;
+        const topTitle = document.getElementById('topbar-site-title');
+        if (topTitle) topTitle.textContent = state.siteTitle;
+      } catch (e) {
+        console.warn('State save error:', e);
+      }
+    }
+
+    /*************************************************************************
+     * 3. THEME ENGINE (4 COLORS) & NAVIGATION
+     *************************************************************************/
+    function setTheme(themeName) {
+      state.theme = themeName;
+      document.body.setAttribute('data-theme', themeName);
+      saveState();
+
+      // Highlight active swatch
+      document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+        if (btn.getAttribute('data-theme-btn') === themeName) {
+          btn.classList.add('ring-2', 'ring-offset-1', 'ring-white', 'scale-110');
+        } else {
+          btn.classList.remove('ring-2', 'ring-offset-1', 'ring-white', 'scale-110');
+        }
+      });
+
+      const names = {
+        midnight: 'WP Classic Midnight',
+        emerald: 'Mammam Royal Emerald',
+        sunset: 'Sunset Editorial',
+        daylight: 'Clean Daylight Light'
+      };
+      showToast(`Theme switched to ${names[themeName] || themeName}`);
+    }
+
+    function navigateTo(route) {
+      state.currentRoute = route;
+      saveState();
+
+      // Update active nav item in Right WordPress Sidebar
+      document.querySelectorAll('#wp-sidebar-nav .wp-nav-item').forEach(btn => {
+        if (btn.getAttribute('data-nav') === route) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      renderCurrentView();
+    }
+
+    function toggleRightSidebar() {
+      const sb = document.getElementById('wp-right-sidebar');
+      sb.classList.toggle('hidden');
+    }
+
+    function collapseSidebarLabels() {
+      const sb = document.getElementById('wp-right-sidebar');
+      const icon = document.getElementById('collapse-icon');
+      const isCollapsed = sb.classList.toggle('w-14');
+      sb.classList.toggle('w-60', !isCollapsed);
+      document.querySelectorAll('.sidebar-label').forEach(el => {
+        el.classList.toggle('hidden', isCollapsed);
+      });
+      icon.classList.toggle('fa-angles-right', !isCollapsed);
+      icon.classList.toggle('fa-angles-left', isCollapsed);
+    }
+
+    function quickNew(type) {
+      if (type === 'post') {
+        navigateTo('posts');
+        setTimeout(() => document.getElementById('new-post-title')?.focus(), 100);
+      } else if (type === 'page') {
+        navigateTo('builder');
+      } else if (type === 'mam') {
+        navigateTo('mammam-ide');
+      } else if (type === 'stack') {
+        navigateTo('stack-importer');
+      }
+    }
+
+    /*************************************************************************
+     * 4. VIEW RENDERERS (WP Dashboard, Drag-Drop Builder, Mammam IDE, Importer)
+     *************************************************************************/
+    function renderCurrentView() {
+      const viewport = document.getElementById('workspace-viewport');
+      switch (state.currentRoute) {
+        case 'dashboard':
+          viewport.innerHTML = renderDashboardView();
+          break;
+        case 'builder':
+          viewport.innerHTML = renderBuilderView();
+          bindBuilderEvents();
+          break;
+        case 'mammam-ide':
+          viewport.innerHTML = renderMammamIDEView();
+          runMammamIDE();
+          break;
+        case 'stack-importer':
+          viewport.innerHTML = renderStackImporterView();
+          break;
+        case 'posts':
+          viewport.innerHTML = renderPostsView();
+          break;
+        case 'media':
+          viewport.innerHTML = renderMediaView();
+          break;
+        case 'pages':
+          viewport.innerHTML = renderPagesView();
+          break;
+        case 'comments':
+          viewport.innerHTML = renderCommentsView();
+          break;
+        case 'appearance':
+          viewport.innerHTML = renderAppearanceView();
+          break;
+        case 'plugins':
+          viewport.innerHTML = renderPluginsView();
+          break;
+        case 'settings':
+          viewport.innerHTML = renderSettingsView();
+          break;
+        default:
+          viewport.innerHTML = renderBuilderView();
+      }
+    }
+
+    /* ---------------- VIEW 1: WORDPRESS DASHBOARD ---------------- */
+    function renderDashboardView() {
+      return `
+        <div class="max-w-6xl mx-auto space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-bold tracking-tight">Dashboard</h1>
+              <p class="text-xs opacity-75">WordPress-style control center powered by Mammam Engine v2.4</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="navigateTo('builder')" class="px-3.5 py-2 rounded-lg text-xs font-semibold btn-accent shadow-sm">
+                <i class="fa-solid fa-cubes mr-1.5"></i> Open Drag-Drop Builder
+              </button>
+              <button onclick="navigateTo('mammam-ide')" class="px-3.5 py-2 rounded-lg text-xs font-semibold wp-card hover:opacity-80">
+                <i class="fa-solid fa-terminal mr-1.5"></i> Mammam Studio (.mam)
+              </button>
+            </div>
+          </div>
+
+          <!-- Welcome to MammamPress Banner (WP Classic Welcome Panel) -->
+          <div class="wp-card rounded-xl p-6 shadow-sm relative overflow-hidden">
+            <div class="max-w-2xl space-y-3">
+              <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full badge-accent">MammamPress 2.4 • Right-Nav Edition</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold">Welcome to ${state.siteTitle}!</h2>
+              <p class="text-sm opacity-80 leading-relaxed">
+                Build visually with drag-and-drop blocks, write dynamic CMS templates in our native <strong>Mammam</strong> programming language, or import code from PHP, React, Python, and HTML.
+              </p>
+              <div class="pt-2 flex flex-wrap gap-3">
+                <button onclick="navigateTo('builder')" class="px-4 py-2 rounded-lg text-xs font-semibold btn-accent">Customize Your Site</button>
+                <button onclick="navigateTo('stack-importer')" class="px-4 py-2 rounded-lg text-xs font-semibold border" style="border-color: var(--card-border);">Import Any Stack</button>
+                <button onclick="toggleAIDrawer()" class="px-4 py-2 rounded-lg text-xs font-semibold border" style="border-color: var(--card-border);">Ask Mammam AI</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- WP Admin Widgets Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- At a Glance -->
+            <div class="wp-card rounded-xl p-5 shadow-sm space-y-3">
+              <h3 class="font-bold text-sm border-b pb-2 flex items-center justify-between" style="border-color: var(--card-border);">
+                <span>At a Glance</span>
+                <i class="fa-solid fa-eye opacity-50"></i>
+              </h3>
+              <div class="grid grid-cols-2 gap-3 text-xs pt-1">
+                <button onclick="navigateTo('posts')" class="p-2.5 rounded-lg bg-gray-500/5 hover:bg-gray-500/10 text-left">
+                  <div class="text-lg font-bold">${state.posts.length}</div>
+                  <div class="opacity-70"><i class="fa-solid fa-thumbtack mr-1"></i> Posts</div>
+                </button>
+                <button onclick="navigateTo('pages')" class="p-2.5 rounded-lg bg-gray-500/5 hover:bg-gray-500/10 text-left">
+                  <div class="text-lg font-bold">${state.pages.length}</div>
+                  <div class="opacity-70"><i class="fa-solid fa-copy mr-1"></i> Pages</div>
+                </button>
+                <button onclick="navigateTo('builder')" class="p-2.5 rounded-lg bg-gray-500/5 hover:bg-gray-500/10 text-left">
+                  <div class="text-lg font-bold">${state.canvasBlocks.length}</div>
+                  <div class="opacity-70"><i class="fa-solid fa-cubes mr-1"></i> Active Blocks</div>
+                </button>
+                <button onclick="navigateTo('comments')" class="p-2.5 rounded-lg bg-gray-500/5 hover:bg-gray-500/10 text-left">
+                  <div class="text-lg font-bold">${state.comments.length}</div>
+                  <div class="opacity-70"><i class="fa-solid fa-comments mr-1"></i> Comments</div>
+                </button>
+              </div>
+              <p class="text-[11px] opacity-75 pt-2">
+                MammamPress running <strong>${state.theme.toUpperCase()}</strong> theme on <strong>Mammam v2.4</strong>.
+              </p>
+            </div>
+
+            <!-- Quick Draft (Classic WordPress Widget) -->
+            <div class="wp-card rounded-xl p-5 shadow-sm space-y-3">
+              <h3 class="font-bold text-sm border-b pb-2 flex items-center justify-between" style="border-color: var(--card-border);">
+                <span>Quick Draft</span>
+                <span class="text-[10px] font-mono opacity-60">Instant Publish</span>
+              </h3>
+              <form onsubmit="handleQuickDraft(event)" class="space-y-2.5 text-xs">
+                <input id="qd-title" type="text" required placeholder="Post Title..." class="w-full p-2 rounded-lg border bg-transparent" style="border-color: var(--card-border);" />
+                <textarea id="qd-body" rows="3" required placeholder="What's on your mind? (Automatically available in mam_loop('posts'))" class="w-full p-2 rounded-lg border bg-transparent" style="border-color: var(--card-border);"></textarea>
+                <button type="submit" class="px-3.5 py-1.5 rounded-lg font-semibold btn-accent">Publish to Mammam Loop</button>
+              </form>
+            </div>
+
+            <!-- Mammam Language & Stack Status -->
+            <div class="wp-card rounded-xl p-5 shadow-sm space-y-3">
+              <h3 class="font-bold text-sm border-b pb-2 flex items-center justify-between" style="border-color: var(--card-border);">
+                <span>Mammam Core & Stacks</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 font-bold">Healthy</span>
+              </h3>
+              <div class="space-y-2 text-xs">
+                <div class="flex justify-between py-1 border-b border-dashed" style="border-color: var(--card-border);">
+                  <span class="opacity-75">Primary Language</span>
+                  <span class="font-mono font-bold">Mammam (.mam)</span>
+                </div>
+                <div class="flex justify-between py-1 border-b border-dashed" style="border-color: var(--card-border);">
+                  <span class="opacity-75">Template Tag</span>
+                  <span class="font-mono">&lt;?mam ... ?&gt;</span>
+                </div>
+                <div class="flex justify-between py-1 border-b border-dashed" style="border-color: var(--card-border);">
+                  <span class="opacity-75">Imported Stacks</span>
+                  <span class="font-semibold">PHP, JSX, HTML, Py</span>
+                </div>
+                <div class="flex justify-between py-1">
+                  <span class="opacity-75">GitHub Pages Ready</span>
+                  <span class="text-emerald-600 font-semibold">Yes (Static Bundle)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ---------------- VIEW 2: DRAG & DROP VISUAL WEBSITE BUILDER ---------------- */
+    let builderMode = 'visual'; // 'visual' | 'code'
+
+    function renderBuilderView() {
+      const selectedBlock = state.canvasBlocks.find(b => b.id === state.selectedBlockId) || state.canvasBlocks[0];
+
+      return `
+        <div class="h-full flex flex-col gap-4 max-w-7xl mx-auto">
+          <!-- Builder Toolbar -->
+          <div class="wp-card rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm px-2">Visual Page Builder</span>
+              <div class="flex rounded-lg p-0.5 bg-gray-500/10 text-xs">
+                <button onclick="switchBuilderMode('visual')" class="px-3 py-1 rounded-md font-medium ${builderMode === 'visual' ? 'btn-accent' : ''}">
+                  <i class="fa-solid fa-eye mr-1"></i> Visual Canvas
+                </button>
+                <button onclick="switchBuilderMode('code')" class="px-3 py-1 rounded-md font-medium ${builderMode === 'code' ? 'btn-accent' : ''}">
+                  <i class="fa-solid fa-code mr-1"></i> Generated .mam Source
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs">
+              <button onclick="openLiveSiteModal()" class="px-3 py-1.5 rounded-lg border font-medium hover:bg-gray-500/10" style="border-color: var(--card-border);">
+                <i class="fa-solid fa-play mr-1 text-emerald-500"></i> Preview Site
+              </button>
+              <button onclick="exportForGitHub()" class="px-3 py-1.5 rounded-lg font-semibold btn-accent">
+                <i class="fa-brands fa-github mr-1"></i> Export HTML
+              </button>
+            </div>
+          </div>
+
+          <!-- Draggable Block Palette -->
+          <div class="wp-card rounded-xl p-3 shadow-sm">
+            <div class="text-[11px] font-bold uppercase tracking-wider opacity-65 mb-2 flex items-center justify-between">
+              <span><i class="fa-solid fa-grip-vertical mr-1"></i> Drag & Drop Blocks onto Canvas (or click to add)</span>
+              <span class="font-mono">Supports &lt;?mam ?&gt; tags</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-xs">
+              ${[
+                { type: 'hero', icon: 'fa-star', label: 'Hero Banner' },
+                { type: 'mammam-loop', icon: 'fa-terminal', label: 'Mammam Loop' },
+                { type: 'features', icon: 'fa-table-columns', label: '3-Col Grid' },
+                { type: 'pricing', icon: 'fa-tags', label: 'Pricing Table' },
+                { type: 'media-split', icon: 'fa-image', label: 'Media + Text' },
+                { type: 'contact', icon: 'fa-envelope', label: 'Contact Form' },
+                { type: 'custom-mam', icon: 'fa-code', label: 'Custom .mam' }
+              ].map(item => `
+                <div draggable="true"
+                     ondragstart="handlePaletteDragStart(event, '${item.type}')"
+                     onclick="addBlockToCanvas('${item.type}')"
+                     class="p-2.5 rounded-lg border text-center cursor-grab active:cursor-grabbing hover:border-blue-500 hover:bg-blue-500/5 transition flex flex-col items-center gap-1.5"
+                     style="border-color: var(--card-border);">
+                  <i class="fa-solid ${item.icon} text-sm" style="color: var(--accent);"></i>
+                  <span class="font-medium text-[11px]">${item.label}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Main Builder Split: Live Canvas + Block Inspector -->
+          ${builderMode === 'visual' ? `
+            <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[420px]">
+              <!-- Dropzone Canvas (8 cols) -->
+              <div id="builder-dropzone"
+                   ondragover="handleCanvasDragOver(event)"
+                   ondragleave="handleCanvasDragLeave(event)"
+                   ondrop="handleCanvasDrop(event)"
+                   class="lg:col-span-8 wp-card rounded-xl p-4 sm:p-6 overflow-y-auto space-y-4 shadow-inner bg-white text-slate-900">
+                ${state.canvasBlocks.length === 0 ? `
+                  <div class="h-64 border-2 border-dashed border-slate-300 rounded-xl flex flex-col items-center justify-center text-slate-400 text-sm">
+                    <i class="fa-solid fa-cloud-arrow-down text-3xl mb-2"></i>
+                    <p>Drag blocks here or click any block above to start building</p>
+                  </div>
+                ` : state.canvasBlocks.map((blk, idx) => renderCanvasBlockWrapper(blk, idx)).join('')}
+              </div>
+
+              <!-- Block Inspector Panel (4 cols) -->
+              <div class="lg:col-span-4 wp-card rounded-xl p-4 overflow-y-auto space-y-4">
+                <div class="border-b pb-2.5 flex items-center justify-between" style="border-color: var(--card-border);">
+                  <h3 class="font-bold text-sm"><i class="fa-solid fa-sliders mr-1.5"></i> Block Inspector</h3>
+                  ${selectedBlock ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded badge-accent">${selectedBlock.type}</span>` : ''}
+                </div>
+                ${selectedBlock ? renderBlockInspector(selectedBlock) : `<p class="text-xs opacity-70">Select any block on the canvas to edit its content or Mammam code.</p>`}
+              </div>
+            </div>
+          ` : `
+            <!-- Generated .mam Source Code View -->
+            <div class="flex-1 wp-card rounded-xl p-4 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono font-bold">index.mam — Auto-Compiled Mammam Template</span>
+                <button onclick="copyGeneratedMamSource()" class="px-3 py-1 rounded text-xs font-semibold btn-accent">
+                  <i class="fa-solid fa-copy mr-1"></i> Copy .mam Source
+                </button>
+              </div>
+              <textarea id="generated-mam-source" readonly class="flex-1 w-full p-4 rounded-xl bg-slate-950 text-emerald-300 font-mono text-xs leading-relaxed focus:outline-none min-h-[380px]">${MammamEngine.escapeHtml(generateFullPageMamSource())}</textarea>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderCanvasBlockWrapper(blk, idx) {
+      const isSelected = blk.id === state.selectedBlockId;
+      return `
+        <div onclick="selectCanvasBlock('${blk.id}')"
+             draggable="true"
+             ondragstart="handleReorderDragStart(event, ${idx})"
+             class="canvas-block rounded-xl border border-slate-200 bg-white overflow-hidden ${isSelected ? 'selected-block' : ''}">
+          <!-- Floating Block Action Bar -->
+          <div class="bg-slate-900 text-white px-3 py-1 text-[11px] flex items-center justify-between">
+            <span class="font-mono flex items-center gap-1.5">
+              <i class="fa-solid fa-grip-lines cursor-grab opacity-70"></i>
+              <span>${blk.type.toUpperCase()}</span>
+            </span>
+            <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
+              <button onclick="moveBlock(${idx}, -1)" class="px-1.5 py-0.5 hover:bg-white/20 rounded" title="Move Up"><i class="fa-solid fa-arrow-up"></i></button>
+              <button onclick="moveBlock(${idx}, 1)" class="px-1.5 py-0.5 hover:bg-white/20 rounded" title="Move Down"><i class="fa-solid fa-arrow-down"></i></button>
+              <button onclick="deleteBlock('${blk.id}')" class="px-1.5 py-0.5 hover:bg-rose-500 rounded text-rose-300 hover:text-white" title="Delete Block"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+          <!-- Rendered Block HTML -->
+          <div class="p-4 sm:p-5">
+            ${renderBlockInnerHTML(blk)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBlockInnerHTML(blk) {
+      switch (blk.type) {
+        case 'hero':
+          return `
+            <div class="rounded-xl p-6 sm:p-8 text-center text-white" style="background: linear-gradient(135deg, var(--accent), #0f172a);">
+              <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">${blk.title || 'Hero Headline'}</h2>
+              <p class="text-sm sm:text-base opacity-90 max-w-xl mx-auto mb-5">${blk.subtitle || ''}</p>
+              <span class="inline-block px-5 py-2.5 rounded-lg bg-white text-slate-900 font-bold text-xs shadow">${blk.ctaText || 'Get Started'}</span>
+            </div>
+          `;
+        case 'mammam-loop':
+        case 'custom-mam':
+          return `
+            <div>
+              ${blk.heading ? `<h3 class="text-lg font-bold text-slate-900 mb-2">${blk.heading}</h3>` : ''}
+              <div>${MammamEngine.execute(blk.mamCode || '')}</div>
+            </div>
+          `;
+        case 'features':
+          return `
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 text-center mb-4">${blk.heading || 'Key Features'}</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="font-bold text-sm text-slate-900 mb-1">${blk.col1Title || 'Feature 1'}</div>
+                  <p class="text-xs text-slate-600">${blk.col1Text || ''}</p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="font-bold text-sm text-slate-900 mb-1">${blk.col2Title || 'Feature 2'}</div>
+                  <p class="text-xs text-slate-600">${blk.col2Text || ''}</p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="font-bold text-sm text-slate-900 mb-1">${blk.col3Title || 'Feature 3'}</div>
+                  <p class="text-xs text-slate-600">${blk.col3Text || ''}</p>
+                </div>
+              </div>
+            </div>
+          `;
+        case 'pricing':
+          return `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-5 rounded-xl border border-slate-200 bg-slate-50">
+                <div class="text-xs font-bold uppercase text-slate-500">Starter</div>
+                <div class="text-2xl font-extrabold text-slate-900 my-1">$0 <span class="text-xs font-normal">/ GitHub Hosted</span></div>
+                <p class="text-xs text-slate-600 mb-3">${blk.plan1Desc || 'Full MammamPress CMS + Local AI Co-Pilot.'}</p>
+                <span class="inline-block px-3 py-1.5 rounded bg-slate-900 text-white text-xs font-semibold">Deploy Free</span>
+              </div>
+              <div class="p-5 rounded-xl border-2 bg-white" style="border-color: var(--accent);">
+                <div class="text-xs font-bold uppercase" style="color: var(--accent);">Pro Enterprise</div>
+                <div class="text-2xl font-extrabold text-slate-900 my-1">${blk.plan2Price || '$29/mo'}</div>
+                <p class="text-xs text-slate-600 mb-3">${blk.plan2Desc || 'Unlimited multi-stack imports & custom domains.'}</p>
+                <span class="inline-block px-3 py-1.5 rounded text-white text-xs font-semibold" style="background: var(--accent);">Launch Pro</span>
+              </div>
+            </div>
+          `;
+        case 'media-split':
+          return `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+              <img src="${blk.imageUrl || 'https://placehold.co/600x360/2271b1/ffffff?text=Mammam+Media'}" class="w-full h-44 object-cover rounded-xl" alt="Block media" />
+              <div class="space-y-2">
+                <h3 class="text-lg font-bold text-slate-900">${blk.title || 'Media & Mammam Story'}</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">${blk.body || 'Combine rich media assets with dynamic Mammam data bindings.'}</p>
+              </div>
+            </div>
+          `;
+        case 'contact':
+          return `
+            <div class="max-w-md mx-auto space-y-2.5">
+              <h3 class="text-lg font-bold text-slate-900 text-center">${blk.title || 'Get In Touch'}</h3>
+              <input type="text" placeholder="Your Name" class="w-full p-2 text-xs border border-slate-300 rounded-lg" />
+              <input type="email" placeholder="Email Address" class="w-full p-2 text-xs border border-slate-300 rounded-lg" />
+              <button type="button" onclick="showToast('Contact form submission captured by Mammam Hook!')" class="w-full py-2 rounded-lg text-xs font-bold text-white" style="background: var(--accent);">Send Message</button>
+            </div>
+          `;
+        default:
+          return `<div>${blk.html || ''}</div>`;
+      }
+    }
+
+    function renderBlockInspector(blk) {
+      if (blk.type === 'hero') {
+        return `
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold mb-1">Hero Title</label>
+              <input type="text" value="${MammamEngine.escapeHtml(blk.title)}" oninput="updateBlockProp('${blk.id}', 'title', this.value)" class="w-full p-2 rounded-lg border bg-transparent" style="border-color: var(--card-border);" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Subtitle</label>
+              <textarea rows="3" oninput="updateBlockProp('${blk.id}', 'subtitle', this.value)" class="w-full p-2 rounded-lg border bg-transparent" style="border-color: var(--card-border);">${MammamEngine.escapeHtml(blk.subtitle)}</textarea>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">CTA Button Text</label>
+              <input type="text" value="${MammamEngine.escapeHtml(blk.ctaText)}" oninput="updateBlockProp('${blk.id}', 'ctaText', this.value)" class="w-full p-2 rounded-lg border bg-transparent" style="border-color: var(--card-border);" />
+            </div>
+          </div>
+        `;
+      }
+      if (blk.type === 'mammam-loop' || blk.type === 'custom-mam') {
+        return `
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold mb-1">Section Heading</label>
+              <input type="text" value="${MammamEngine.escapeHtml(blk.heading || '')}" oninput="updateBlockProp('${blk.id}', 'heading', this.value)" class="w-full p-2 rounded-lg border bg-transparent" style="border-color: var(--card-border);" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Live Mammam Template Code (&lt;?mam ?&gt;)</label>
+              <textarea rows="9" oninput="updateBlockProp('${blk.id}', 'mamCode', this.value)" class="w-full p-2.5 rounded-lg bg-slate-950 text-emerald-300 font-mono text-[11px] leading-relaxed">${MammamEngine.escapeHtml(blk.mamCode || '')}</textarea>
+            </div>
+          </div>
+        `;
+      }
+      if (blk.type === 'features') {
+        return `
+          <div class="space-y-2.5 text-xs">
+            <label class="block font-semibold">Grid Heading</label>
+            <input type="text" value="${MammamEngine.escapeHtml(blk.heading)}" oninput="updateBlockProp('${blk.id}', 'heading', this.value)" class="w-full p-2 rounded-lg border bg-transparent" style="border-color: var(--card-border);" />
+            <label class="block font-semibold">Column 1 Title & Text</label>
+            <input type="text" value="${MammamEngine.escapeHtml(blk.col1Title)}" oninput="updateBlockProp('${blk.id}', 'col1Title', this.value)" class="w-full p-2 rounded-lg border bg-transparent" style="border-color: var(--card-border);" />
+            <textarea rows="2" oninput="updateBlockProp('${blk.id}', 'col1Text', this.value)" class="w-full p-2 rounded-lg border bg-transparent" style="border-color: var(--card-border);">${MammamEngine.escapeHtml(blk.col1Text)}</textarea>
+            <label class="block font-semibold">Column 2 Title</label>
+            <input type="text" value="${MammamEngine.escapeHtml(blk.col2Title)}" oninput="updateBlockProp('${blk.id}', 'col2Title', this.value)" class="w-full p-2 rounded-lg border bg-transparent" style="border-color: var(--card-border);" />
+          </div>
+        `;
+      }
+      return `
+        <div class="space-y-2.5 text-xs">
+          <label class="block font-semibold">Block Title</label>
+          <input type="text" value="${MammamEngine.escapeHtml(blk.title || '')}" oninput="updateBlockProp('${blk.id}', 'title', this.value)" class="w-full p-2 rounded-lg border bg-transparent" style="border-color: var(--card-border);" />
+          <p class="opacity-70 text-[11px]">Tip: Drag blocks in the canvas or use the up/down arrows to reorder.</p>
+        </div>
+      `;
+    }
+
+    // Drag & Drop Handlers
+    let draggedNewType = null;
+    let draggedReorderIdx = null;
+
+    function handlePaletteDragStart(e, type) {
+      draggedNewType = type;
+      draggedReorderIdx = null;
+    }
+
+    function handleReorderDragStart(e, idx) {
+      draggedReorderIdx = idx;
+      draggedNewType = null;
+    }
+
+    function handleCanvasDragOver(e) {
+      e.preventDefault();
+      document.getElementById('builder-dropzone')?.classList.add('drop-zone-active');
+    }
+
+    function handleCanvasDragLeave(e) {
+      document.getElementById('builder-dropzone')?.classList.remove('drop-zone-active');
+    }
+
+    function handleCanvasDrop(e) {
+      e.preventDefault();
+      document.getElementById('builder-dropzone')?.classList.remove('drop-zone-active');
+      if (draggedNewType) {
+        addBlockToCanvas(draggedNewType);
+        draggedNewType = null;
+      } else if (draggedReorderIdx !== null) {
+        // Move dragged block to bottom on drop
+        const item = state.canvasBlocks.splice(draggedReorderIdx, 1)[0];
+        state.canvasBlocks.push(item);
+        draggedReorderIdx = null;
+        saveState();
+        renderCurrentView();
+      }
+    }
+
+    function bindBuilderEvents() {}
+
+    function addBlockToCanvas(type) {
+      const id = 'blk-' + Date.now();
+      const templates = {
+        hero: {
+          id, type: 'hero',
+          title: 'Powered by Mammam Language',
+          subtitle: 'Create lightning-fast CMS experiences with clean <?mam ?> syntax.',
+          ctaText: 'Start Building'
+        },
+        'mammam-loop': {
+          id, type: 'mammam-loop',
+          heading: 'Dynamic Mammam Post Feed',
+          mamCode: `<?mam\neach p in mam_loop("posts") {\n  render mam_card(p.title, p.excerpt, p.date)\n}\n?>`
+        },
+        features: {
+          id, type: 'features',
+          heading: 'Why Developers Love MammamPress',
+          col1Title: 'Mammam Native', col1Text: 'Zero boilerplate server scripting.',
+          col2Title: 'Right WP Sidebar', col2Text: 'Ergonomic right-hand navigation.',
+          col3Title: '4-Color Themes', col3Text: 'Instant palette switching.'
+        },
+        pricing: {
+          id, type: 'pricing',
+          plan1Desc: 'Host free on GitHub Pages forever.',
+          plan2Price: '$29/mo',
+          plan2Desc: 'Custom stacks, priority AI & cloud sync.'
+        },
+        'media-split': {
+          id, type: 'media-split',
+          title: 'Visual + Code Harmony',
+          body: 'Edit visually in the page builder or switch to Mammam Studio for full programmatic control.',
+          imageUrl: 'https://placehold.co/600x360/10b981/ffffff?text=MammamPress+Studio'
+        },
+        contact: {
+          id, type: 'contact',
+          title: 'Contact Our Team'
+        },
+        'custom-mam': {
+          id, type: 'custom-mam',
+          heading: 'Custom Mammam Script Block',
+          mamCode: `<?mam\nmam author = "Admin"\nrender "<div class='p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm'>Hello from <strong>" + author + "</strong> via Mammam!</div>"\n?>`
+        }
+      };
+
+      const newBlock = templates[type] || templates['custom-mam'];
+      state.canvasBlocks.push(newBlock);
+      state.selectedBlockId = id;
+      saveState();
+      renderCurrentView();
+      showToast(`Added ${type} block to canvas`);
+    }
+
+    function selectCanvasBlock(id) {
+      state.selectedBlockId = id;
+      renderCurrentView();
+    }
+
+    function updateBlockProp(id, prop, val) {
+      const blk = state.canvasBlocks.find(b => b.id === id);
+      if (blk) {
+        blk[prop] = val;
+        saveState();
+        // Re-render canvas preview live without losing input focus
+        const dropzone = document.getElementById('builder-dropzone');
+        if (dropzone) {
+          dropzone.innerHTML = state.canvasBlocks.map((b, i) => renderCanvasBlockWrapper(b, i)).join('');
+        }
+      }
+    }
+
+    function moveBlock(idx, dir) {
+      const newIdx = idx + dir;
+      if (newIdx < 0 || newIdx >= state.canvasBlocks.length) return;
+      const temp = state.canvasBlocks[idx];
+      state.canvasBlocks[idx] = state.canvasBlocks[newIdx];
+      state.canvasBlocks[newIdx] = temp;
+      saveState();
+      renderCurrentView();
+    }
+
+    function deleteBlock(id) {
+      state.canvasBlocks = state.canvasBlocks.filter(b => b.id !== id);
+      if (state.selectedBlockId === id) {
+        state.selectedBlockId = state.canvasBlocks[0]?.id || null;
+      }
+      saveState();
+      renderCurrentView();
+      showToast('Block removed');
+    }
+
+    function switchBuilderMode(mode) {
+      builderMode = mode;
+      renderCurrentView();
+    }
+
+    function generateFullPageMamSource() {
+      let src = `<?mam\n# Auto-generated by MammamPress Page Builder\nmam_header("${state.siteTitle}")\n?>\n\n`;
+      state.canvasBlocks.forEach(blk => {
+        if (blk.type === 'mammam-loop' || blk.type === 'custom-mam') {
+          src += `<!-- Block: ${blk.type} -->\n${blk.mamCode}\n\n`;
+        } else {
+          src += `<!-- Block: ${blk.type} -->\n${renderBlockInnerHTML(blk).trim()}\n\n`;
+        }
+      });
+      src += `<?mam mam_footer() ?>`;
+      return src;
+    }
+
+    function copyGeneratedMamSource() {
+      const el = document.getElementById('generated-mam-source');
+      el.select();
+      document.execCommand('copy');
+      showToast('Copied .mam template source to clipboard!');
+    }
+
+    /* ---------------- VIEW 3: MAMMAM LANGUAGE EXPLORER & IDE ---------------- */
+    function renderMammamIDEView() {
+      return `
+        <div class="max-w-7xl mx-auto space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-2xl font-bold tracking-tight">Mammam Studio & Language Explorer</h1>
+                <span class="text-xs font-mono px-2.5 py-0.5 rounded-full badge-accent">Primary CMS Core (.mam)</span>
+              </div>
+              <p class="text-xs opacity-75 mt-0.5">Our flagship programming language built specifically for MammamPress — replacing PHP with modern, expressive syntax.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="loadMamPreset('blog')" class="px-3 py-1.5 rounded-lg text-xs wp-card hover:opacity-80">Preset: Blog Loop</button>
+              <button onclick="loadMamPreset('shortcode')" class="px-3 py-1.5 rounded-lg text-xs wp-card hover:opacity-80">Preset: Custom Function</button>
+              <button onclick="injectIDEToCanvas()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border" style="border-color: var(--accent); color: var(--accent);">
+                <i class="fa-solid fa-plus mr-1"></i> Inject into Page Builder
+              </button>
+              <button onclick="runMammamIDE()" class="px-4 py-1.5 rounded-lg text-xs font-bold btn-accent shadow">
+                <i class="fa-solid fa-play mr-1"></i> Run .mam Code
+              </button>
+            </div>
+          </div>
+
+          <!-- Split IDE: Editor + Live Output -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 min-h-[420px]">
+            <!-- Editor Pane -->
+            <div class="wp-card rounded-xl overflow-hidden flex flex-col shadow-sm">
+              <div class="px-4 py-2 bg-slate-900 text-slate-200 text-xs font-mono flex items-center justify-between">
+                <span><i class="fa-solid fa-file-code text-emerald-400 mr-1.5"></i> theme-index.mam</span>
+                <span class="text-[11px] opacity-70">Mammam v2.4 Transpiler</span>
+              </div>
+              <textarea id="mam-ide-editor" oninput="state.ideCode = this.value; saveState();" class="flex-1 w-full p-4 bg-slate-950 text-emerald-300 font-mono text-xs leading-relaxed focus:outline-none min-h-[360px]">${MammamEngine.escapeHtml(state.ideCode)}</textarea>
+            </div>
+
+            <!-- Live Output Pane -->
+            <div class="wp-card rounded-xl overflow-hidden flex flex-col shadow-sm">
+              <div class="px-4 py-2 border-b text-xs font-mono flex items-center justify-between" style="border-color: var(--card-border);">
+                <span><i class="fa-solid fa-globe text-blue-500 mr-1.5"></i> Live Rendered Output</span>
+                <span class="text-[11px] text-emerald-600 font-semibold">● Executed in 1.2ms</span>
+              </div>
+              <div id="mam-ide-output" class="flex-1 p-5 bg-white text-slate-900 overflow-y-auto"></div>
+            </div>
+          </div>
+
+          <!-- Mammam Language Syntax Reference Cards -->
+          <div class="wp-card rounded-xl p-5 space-y-3">
+            <h3 class="font-bold text-sm flex items-center gap-2">
+              <i class="fa-solid fa-book-open" style="color: var(--accent);"></i> Mammam Language Quick Reference (vs. WordPress PHP)
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              <div class="p-3 rounded-lg bg-gray-500/5 border" style="border-color: var(--card-border);">
+                <div class="font-bold mb-1">1. Variables & Tags</div>
+                <code class="block font-mono text-[11px] text-emerald-600">&lt;?mam mam title = "Hello" ?&gt;</code>
+                <p class="opacity-70 mt-1">Replaces <code>&lt;?php $title = "Hello"; ?&gt;</code></p>
+              </div>
+              <div class="p-3 rounded-lg bg-gray-500/5 border" style="border-color: var(--card-border);">
+                <div class="font-bold mb-1">2. The WordPress Loop</div>
+                <code class="block font-mono text-[11px] text-emerald-600">each p in mam_loop("posts") { }</code>
+                <p class="opacity-70 mt-1">Replaces <code>while(have_posts()): the_post();</code></p>
+              </div>
+              <div class="p-3 rounded-lg bg-gray-500/5 border" style="border-color: var(--card-border);">
+                <div class="font-bold mb-1">3. Clean Conditionals</div>
+                <code class="block font-mono text-[11px] text-emerald-600">when p.status == "Published" { }</code>
+                <p class="opacity-70 mt-1">Expressive block conditionals without parentheses clutter.</p>
+              </div>
+              <div class="p-3 rounded-lg bg-gray-500/5 border" style="border-color: var(--card-border);">
+                <div class="font-bold mb-1">4. Native CMS Hooks</div>
+                <code class="block font-mono text-[11px] text-emerald-600">mam_header() / mam_card()</code>
+                <p class="opacity-70 mt-1">Built-in UI & database helpers out of the box.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function runMammamIDE() {
+      const editor = document.getElementById('mam-ide-editor');
+      const out = document.getElementById('mam-ide-output');
+      if (!editor || !out) return;
+      state.ideCode = editor.value;
+      saveState();
+      out.innerHTML = MammamEngine.execute(state.ideCode);
+    }
+
+    function loadMamPreset(type) {
+      if (type === 'blog') {
+        state.ideCode = DEFAULT_STATE.ideCode;
+      } else {
+        state.ideCode = `# Custom Mammam Component & Logic
+fn stat_box(label, value) {
+  return "<div class='p-3 rounded-lg border bg-slate-50 text-center'><div class='text-xl font-extrabold text-slate-900'>" + value + "</div><div class='text-xs text-slate-500'>" + label + "</div></div>"
+}
+
+mam total_posts = mam_loop("posts").length
+mam total_pages = mam_loop("pages").length
+
+render "<h2 class='font-bold text-lg mb-3'>Site Telemetry via Mammam Functions</h2>"
+render "<div class='grid grid-cols-2 gap-3'>"
+render stat_box("Published Posts", total_posts)
+render stat_box("Active Pages", total_pages)
+render "</div>"`;
+      }
+      renderCurrentView();
+    }
+
+    function injectIDEToCanvas() {
+      const wrapped = state.ideCode.includes('<?mam') ? state.ideCode : `<?mam\n${state.ideCode}\n?>`;
+      state.canvasBlocks.push({
+        id: 'blk-' + Date.now(),
+        type: 'custom-mam',
+        heading: 'Imported from Mammam Studio',
+        mamCode: wrapped
+      });
+      saveState();
+      navigateTo('builder');
+      showToast('Injected .mam script directly onto Page Builder canvas!');
+    }
+
+    /* ---------------- VIEW 4: ANY-STACK IMPORTER & MULTI-LANGUAGE EDITOR ---------------- */
+    let activeImportStack = 'php';
+
+    const STACK_SAMPLES = {
+      php: `<?php
+// Legacy WordPress PHP Theme Snippet
+$site_title = get_bloginfo('name');
+if ( have_posts() ) :
+  while ( have_posts() ) : the_post();
+    echo "<h2>" . get_the_title() . "</h2>";
+  endwhile;
+endif;
+?>`,
+      react: `// React JSX Component
+export function HeroCard() {
+  const title = "React Component Inside MammamPress";
+  return (
+    <div className="p-6 rounded-xl bg-indigo-600 text-white">
+      <h2 className="text-xl font-bold">{title}</h2>
+      <p className="text-sm opacity-90">Imported seamlessly from React stack!</p>
+    </div>
+  );
+}`,
+      python: `# Python Flask / Jinja2 Template
+{% extends "base.html" %}
+{% block content %}
+  <h1>{{ site_title }}</h1>
+  {% for post in posts %}
+    <article>{{ post.title }}</article>
+  {% endfor %}
+{% endblock %}`,
+      html: `<!-- Standard HTML5 / Tailwind Section -->
+<section class="p-6 rounded-xl bg-emerald-600 text-white text-center">
+  <h2 class="text-2xl font-bold">Pure HTML5 + Tailwind Stack</h2>
+  <p class="text-sm mt-1">Ready to convert or embed directly into MammamPress.</p>
+</section>`
+    };
+
+    function renderStackImporterView() {
+      return `
+        <div class="max-w-7xl mx-auto space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-bold tracking-tight">Any-Stack Importer & Multi-Language Editor</h1>
+              <p class="text-xs opacity-75">Import or paste code from <strong>PHP, React JSX, Python, Vue, or HTML</strong> — edit it live and convert it into a native Mammam block.</p>
+            </div>
+            <label class="px-3.5 py-2 rounded-lg text-xs font-semibold btn-accent cursor-pointer shadow-sm">
+              <i class="fa-solid fa-upload mr-1.5"></i> Upload Any Code File
+              <input type="file" class="hidden" onchange="handleStackFileUpload(event)" />
+            </label>
+          </div>
+
+          <!-- Stack Selector Tabs -->
+          <div class="flex flex-wrap gap-2">
+            ${[
+              { id: 'php', label: 'WordPress PHP (.php)', icon: 'fa-brands fa-php' },
+              { id: 'react', label: 'React JSX (.jsx)', icon: 'fa-brands fa-react' },
+              { id: 'python', label: 'Python / Jinja (.py)', icon: 'fa-brands fa-python' },
+              { id: 'html', label: 'HTML / CSS / JS (.html)', icon: 'fa-brands fa-html5' }
+            ].map(st => `
+              <button onclick="selectImportStack('${st.id}')" class="px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 ${activeImportStack === st.id ? 'btn-accent' : 'wp-card'}">
+                <i class="${st.icon}"></i> ${st.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Editor & Auto-Transpiler Split -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="wp-card rounded-xl overflow-hidden flex flex-col">
+              <div class="px-4 py-2.5 bg-slate-900 text-white text-xs font-mono flex items-center justify-between">
+                <span>Foreign Stack Source (${activeImportStack.toUpperCase()})</span>
+                <button onclick="transpileStackToMammam()" class="px-2.5 py-1 rounded text-[11px] font-sans font-bold btn-accent">
+                  <i class="fa-solid fa-wand-sparkles mr-1"></i> Convert to Mammam (.mam)
+                </button>
+              </div>
+              <textarea id="stack-source-editor" rows="14" class="w-full p-4 bg-slate-950 text-sky-300 font-mono text-xs leading-relaxed focus:outline-none">${MammamEngine.escapeHtml(STACK_SAMPLES[activeImportStack])}</textarea>
+            </div>
+
+            <div class="wp-card rounded-xl overflow-hidden flex flex-col">
+              <div class="px-4 py-2.5 border-b text-xs font-mono flex items-center justify-between" style="border-color: var(--card-border);">
+                <span>Converted Mammam (.mam) Output</span>
+                <button onclick="sendConvertedStackToCanvas()" class="px-2.5 py-1 rounded text-[11px] font-sans font-bold btn-accent">
+                  <i class="fa-solid fa-plus mr-1"></i> Add to Page Canvas
+                </button>
+              </div>
+              <textarea id="stack-mam-output" rows="14" class="w-full p-4 bg-slate-900 text-emerald-300 font-mono text-xs leading-relaxed focus:outline-none">${MammamEngine.escapeHtml(convertForeignToMam(STACK_SAMPLES[activeImportStack], activeImportStack))}</textarea>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectImportStack(stackId) {
+      activeImportStack = stackId;
+      renderCurrentView();
+    }
+
+    function handleStackFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const content = ev.target.result;
+        document.getElementById('stack-source-editor').value = content;
+        document.getElementById('stack-mam-output').value = convertForeignToMam(content, file.name.split('.').pop());
+        showToast(`Imported ${file.name} into Multi-Stack Editor!`);
+      };
+      reader.readAsText(file);
+    }
+
+    function convertForeignToMam(code, stack) {
+      if (stack === 'php') {
+        return code
+          .replace(/<\?php/g, '<?mam')
+          .replace(/\$([a-zA-Z_]\w*)\s*=/g, 'mam $1 =')
+          .replace(/\$([a-zA-Z_]\w*)/g, '$1')
+          .replace(/get_bloginfo\(['"]name['"]\)/g, 'mam_site("title")')
+          .replace(/echo\s+/g, 'render ')
+          .replace(/while\s*\(\s*have_posts\(\)\s*\)\s*:\s*the_post\(\);/g, 'each post in mam_loop("posts") {')
+          .replace(/endwhile;/g, '}')
+          .replace(/if\s*\(\s*have_posts\(\)\s*\)\s*:/g, 'when mam_loop("posts").length > 0 {')
+          .replace(/endif;/g, '}')
+          .replace(/get_the_title\(\)/g, 'post.title');
+      }
+      if (stack === 'react' || stack === 'jsx') {
+        // Extract JSX return markup cleanly into Mammam render
+        const match = code.match(/return\s*\(([\s\S]*?)\);/);
+        const jsxBody = match ? match[1].replace(/className=/g, 'class=').replace(/\{title\}/g, '" + title + "') : '<div class="p-4">React Component</div>';
+        return `<?mam\n# Converted from React JSX Component\nmam title = "React Component Inside MammamPress"\nrender \`${jsxBody.trim()}\`\n?>`;
+      }
+      if (stack === 'python' || stack === 'py') {
+        return `<?mam\n# Converted from Python / Jinja2 Template\nmam site_title = mam_site("title")\nrender "<h1 class='text-xl font-bold mb-2'>" + site_title + "</h1>"\neach post in mam_loop("posts") {\n  render mam_card(post.title, post.excerpt, "Python->Mammam")\n}\n?>`;
+      }
+      return `<?mam\n# Wrapped HTML5 / Custom Stack Block\nrender \`${code.trim()}\`\n?>`;
+    }
+
+    function transpileStackToMammam() {
+      const src = document.getElementById('stack-source-editor').value;
+      document.getElementById('stack-mam-output').value = convertForeignToMam(src, activeImportStack);
+      showToast('Transpiled stack to native Mammam (.mam) syntax!');
+    }
+
+    function sendConvertedStackToCanvas() {
+      const mamCode = document.getElementById('stack-mam-output').value;
+      state.canvasBlocks.push({
+        id: 'blk-' + Date.now(),
+        type: 'custom-mam',
+        heading: `Imported ${activeImportStack.toUpperCase()} Stack Component`,
+        mamCode
+      });
+      saveState();
+      navigateTo('builder');
+      showToast('Added converted stack block to Visual Canvas!');
+    }
+
+    /* ---------------- VIEW 5: WORDPRESS POSTS MANAGER ---------------- */
+    function renderPostsView() {
+      return `
+        <div class="max-w-5xl mx-auto space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-2xl font-bold">Posts</h1>
+              <p class="text-xs opacity-75">Manage CMS articles dynamically queried by <code>mam_loop("posts")</code></p>
+            </div>
+          </div>
+
+          <!-- Add New Post Card -->
+          <form onsubmit="handleAddPost(event)" class="wp-card rounded-xl p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs shadow-sm">
+            <input id="new-post-title" type="text" required placeholder="New Post Title..." class="sm:col-span-4 p-2 rounded-lg border bg-transparent" style="border-color: var(--card-border);" />
+            <input id="new-post-cat" type="text" value="Mammam Core" placeholder="Category" class="sm:col-span-2 p-2 rounded-lg border bg-transparent" style="border-color: var(--card-border);" />
+            <input id="new-post-excerpt" type="text" required placeholder="Post excerpt / summary..." class="sm:col-span-4 p-2 rounded-lg border bg-transparent" style="border-color: var(--card-border);" />
+            <button type="submit" class="sm:col-span-2 py-2 px-3 rounded-lg font-bold btn-accent">+ Add Post</button>
+          </form>
+
+          <!-- WP Posts Table -->
+          <div class="wp-card rounded-xl overflow-hidden shadow-sm">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b bg-gray-500/5 font-bold" style="border-color: var(--card-border);">
+                <tr>
+                  <th class="p-3">Title</th>
+                  <th class="p-3 hidden sm:table-cell">Category</th>
+                  <th class="p-3 hidden md:table-cell">Date</th>
+                  <th class="p-3">Status</th>
+                  <th class="p-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y" style="border-color: var(--card-border);">
+                ${state.posts.map(p => `
+                  <tr class="hover:bg-gray-500/5">
+                    <td class="p-3 font-semibold">
+                      <div>${MammamEngine.escapeHtml(p.title)}</div>
+                      <div class="text-[11px] font-normal opacity-70 truncate max-w-md">${MammamEngine.escapeHtml(p.excerpt)}</div>
+                    </td>
+                    <td class="p-3 hidden sm:table-cell"><span class="px-2 py-0.5 rounded-full badge-accent text-[10px]">${p.category}</span></td>
+                    <td class="p-3 hidden md:table-cell opacity-75">${p.date}</td>
+                    <td class="p-3"><span class="text-emerald-600 font-semibold">${p.status}</span></td>
+                    <td class="p-3 text-right">
+                      <button onclick="deletePost(${p.id})" class="text-rose-500 hover:underline">Trash</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleAddPost(e) {
+      e.preventDefault();
+      const title = document.getElementById('new-post-title').value;
+      const category = document.getElementById('new-post-cat').value || 'General';
+      const excerpt = document.getElementById('new-post-excerpt').value;
+      state.posts.unshift({
+        id: Date.now(),
+        title,
+        author: 'admin',
+        category,
+        status: 'Published',
+        date: new Date().toISOString().split('T')[0],
+        excerpt
+      });
+      saveState();
+      renderCurrentView();
+      showToast('Post published! Available immediately in mam_loop("posts").');
+    }
+
+    function handleQuickDraft(e) {
+      e.preventDefault();
+      const title = document.getElementById('qd-title').value;
+      const excerpt = document.getElementById('qd-body').value;
+      state.posts.unshift({
+        id: Date.now(),
+        title,
+        author: 'admin',
+        category: 'Quick Draft',
+        status: 'Published',
+        date: new Date().toISOString().split('T')[0],
+        excerpt
+      });
+      saveState();
+      renderCurrentView();
+      showToast('Quick Draft published to Mammam Loop!');
+    }
+
+    function deletePost(id) {
+      state.posts = state.posts.filter(p => p.id !== id);
+      saveState();
+      renderCurrentView();
+      showToast('Post moved to trash');
+    }
+
+    /* ---------------- VIEW 6: MEDIA, PAGES, COMMENTS, APPEARANCE, PLUGINS, SETTINGS ---------------- */
+    function renderMediaView() {
+      return `
+        <div class="max-w-5xl mx-auto space-y-5">
+          <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-bold">Media Library</h1>
+            <button onclick="addSampleMedia()" class="px-3.5 py-2 rounded-lg text-xs font-semibold btn-accent">+ Generate Placeholder Asset</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            ${state.media.map(m => `
+              <div class="wp-card rounded-xl overflow-hidden shadow-sm">
+                <img src="${m.url}" alt="${m.name}" class="w-full h-40 object-cover" />
+                <div class="p-3 text-xs flex items-center justify-between">
+                  <span class="font-mono truncate">${m.name}</span>
+                  <span class="opacity-60">${m.size}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function addSampleMedia() {
+      const colors = ['2271b1', '10b981', 'f97316', '4f46e5'];
+      const c = colors[state.media.length % colors.length];
+      state.media.push({
+        id: Date.now(),
+        name: `mammam-asset-${state.media.length + 1}.png`,
+        url: `https://placehold.co/600x360/${c}/ffffff?text=Mammam+Media+${state.media.length + 1}`,
+        type: 'image/png',
+        size: '110 KB'
+      });
+      saveState();
+      renderCurrentView();
+      showToast('Added new media asset');
+    }
+
+    function renderPagesView() {
+      return `
+        <div class="max-w-5xl mx-auto space-y-5">
+          <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-bold">Pages</h1>
+            <button onclick="navigateTo('builder')" class="px-3.5 py-2 rounded-lg text-xs font-semibold btn-accent">Edit Home in Drag-Drop Builder</button>
+          </div>
+          <div class="wp-card rounded-xl overflow-hidden shadow-sm">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b bg-gray-500/5 font-bold" style="border-color: var(--card-border);">
+                <tr><th class="p-3">Page Title</th><th class="p-3">Slug</th><th class="p-3">Status</th><th class="p-3">Updated</th></tr>
+              </thead>
+              <tbody class="divide-y" style="border-color: var(--card-border);">
+                ${state.pages.map(pg => `
+                  <tr>
+                    <td class="p-3 font-bold">${pg.title}</td>
+                    <td class="p-3 font-mono opacity-75">${pg.slug}</td>
+                    <td class="p-3 text-emerald-600 font-semibold">${pg.status}</td>
+                    <td class="p-3 opacity-70">${pg.updated}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCommentsView() {
+      return `
+        <div class="max-w-5xl mx-auto space-y-5">
+          <h1 class="text-2xl font-bold">Comments</h1>
+          <div class="space-y-3">
+            ${state.comments.map(c => `
+              <div class="wp-card rounded-xl p-4 flex items-center justify-between gap-4 text-xs">
+                <div>
+                  <div class="font-bold">${c.author} <span class="font-normal opacity-65">on ${c.post}</span></div>
+                  <p class="mt-1 opacity-90">${c.text}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${c.status === 'Approved' ? 'bg-emerald-500/15 text-emerald-600' : 'bg-amber-500/15 text-amber-600'}">${c.status}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAppearanceView() {
+      const themes = [
+        { id: 'midnight', name: 'WP Classic Midnight', desc: 'Authentic WordPress dark slate #1d2327 with WP Blue #2271b1 accents.', colors: ['#1d2327', '#2271b1', '#f0f0f1'] },
+        { id: 'emerald', name: 'Mammam Royal Emerald', desc: 'Deep forest emerald sidebar with vibrant mint studio highlights.', colors: ['#0c221c', '#10b981', '#f0fdf4'] },
+        { id: 'sunset', name: 'Sunset Editorial', desc: 'Warm obsidian editorial chrome with energetic coral-orange accents.', colors: ['#231715', '#f97316', '#fffaf5'] },
+        { id: 'daylight', name: 'Clean Daylight Light', desc: 'Crisp high-contrast light WordPress studio with indigo accents.', colors: ['#ffffff', '#4f46e5', '#f1f5f9'] }
+      ];
+      return `
+        <div class="max-w-5xl mx-auto space-y-5">
+          <div>
+            <h1 class="text-2xl font-bold">Appearance & 4-Color Themes</h1>
+            <p class="text-xs opacity-75">Switch your entire MammamPress admin & right-side navigation palette in one click.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${themes.map(t => `
+              <div onclick="setTheme('${t.id}'); renderCurrentView();" class="wp-card rounded-xl p-5 cursor-pointer transition hover:shadow-md ${state.theme === t.id ? 'ring-2' : ''}" style="--tw-ring-color: var(--accent);">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-bold text-base">${t.name}</h3>
+                  ${state.theme === t.id ? '<span class="text-xs px-2.5 py-0.5 rounded-full btn-accent font-semibold">Active</span>' : ''}
+                </div>
+                <p class="text-xs opacity-75 mb-4">${t.desc}</p>
+                <div class="flex gap-2">
+                  ${t.colors.map(hex => `<span class="w-8 h-8 rounded-lg border shadow-inner" style="background:${hex};"></span>`).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPluginsView() {
+      return `
+        <div class="max-w-5xl mx-auto space-y-5">
+          <h1 class="text-2xl font-bold">Plugins & Language Stack Adapters</h1>
+          <div class="wp-card rounded-xl divide-y" style="border-color: var(--card-border);">
+            ${state.plugins.map((pl, idx) => `
+              <div class="p-4 flex items-center justify-between gap-4 text-xs">
+                <div>
+                  <div class="font-bold text-sm flex items-center gap-2">
+                    <span>${pl.name}</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded badge-accent font-mono">${pl.badge}</span>
+                  </div>
+                  <p class="opacity-75 mt-0.5">${pl.desc}</p>
+                </div>
+                <button onclick="togglePlugin(${idx})" class="px-3.5 py-1.5 rounded-lg font-semibold ${pl.active ? 'btn-accent' : 'border'}" style="border-color: var(--card-border);">
+                  ${pl.active ? 'Active' : 'Activate'}
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function togglePlugin(idx) {
+      state.plugins[idx].active = !state.plugins[idx].active;
+      saveState();
+      renderCurrentView();
+      showToast(`Updated ${state.plugins[idx].name}`);
+    }
+
+    function renderSettingsView() {
+      return `
+        <div class="max-w-2xl mx-auto space-y-5">
+          <h1 class="text-2xl font-bold">General Settings</h1>
+          <form onsubmit="saveGeneralSettings(event)" class="wp-card rounded-xl p-5 space-y-4 text-xs">
+            <div>
+              <label class="block font-bold mb-1">Site Title</label>
+              <input id="set-site-title" type="text" value="${MammamEngine.escapeHtml(state.siteTitle)}" class="w-full p-2.5 rounded-lg border bg-transparent" style="border-color: var(--card-border);" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Tagline</label>
+              <input id="set-site-tagline" type="text" value="${MammamEngine.escapeHtml(state.siteTagline)}" class="w-full p-2.5 rounded-lg border bg-transparent" style="border-color: var(--card-border);" />
+            </div>
+            <div class="pt-2 flex justify-between items-center">
+              <button type="submit" class="px-4 py-2 rounded-lg font-bold btn-accent">Save Changes</button>
+              <button type="button" onclick="resetDemoData()" class="text-rose-500 hover:underline">Reset Demo Data</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function saveGeneralSettings(e) {
+      e.preventDefault();
+      state.siteTitle = document.getElementById('set-site-title').value;
+      state.siteTagline = document.getElementById('set-site-tagline').value;
+      saveState();
+      showToast('Site settings saved!');
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem('mammampress_state_v1');
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      setTheme('midnight');
+      navigateTo('dashboard');
+      showToast('Reset to clean MammamPress defaults');
+    }
+
+    /*************************************************************************
+     * 5. WORKABLE AI CHAT SYSTEM (GitHub-Hosted Ready + BYOK API Support)
+     *************************************************************************/
+    let aiConfig = JSON.parse(localStorage.getItem('mammampress_ai_cfg') || '{"provider":"local","endpoint":"https://api.openai.com/v1/chat/completions","model":"gpt-4o-mini","key":""}');
+
+    function toggleAIDrawer() {
+      const drawer = document.getElementById('ai-drawer');
+      drawer.classList.toggle('hidden');
+      updateAIModeLabel();
+    }
+
+    function openAISettingsModal() {
+      document.getElementById('ai-provider-select').value = aiConfig.provider;
+      document.getElementById('ai-endpoint-input').value = aiConfig.endpoint;
+      document.getElementById('ai-model-input').value = aiConfig.model;
+      document.getElementById('ai-key-input').value = aiConfig.key;
+      document.getElementById('ai-settings-modal').classList.remove('hidden');
+    }
+
+    function saveAISettings() {
+      aiConfig = {
+        provider: document.getElementById('ai-provider-select').value,
+        endpoint: document.getElementById('ai-endpoint-input').value,
+        model: document.getElementById('ai-model-input').value,
+        key: document.getElementById('ai-key-input').value
+      };
+      localStorage.setItem('mammampress_ai_cfg', JSON.stringify(aiConfig));
+      updateAIModeLabel();
+      closeModal('ai-settings-modal');
+      showToast('AI Co-Pilot configuration saved!');
+    }
+
+    function updateAIModeLabel() {
+      const lbl = document.getElementById('ai-mode-label');
+      if (lbl) {
+        lbl.textContent = aiConfig.provider === 'openai' && aiConfig.key
+          ? `Connected: ${aiConfig.model} (BYOK)`
+          : 'GitHub Static Engine (Ready)';
+      }
+    }
+
+    function sendQuickAIPrompt(text) {
+      document.getElementById('ai-chat-input').value = text;
+      handleAIChatSubmit(new Event('submit'));
+    }
+
+    async function handleAIChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-chat-input');
+      const prompt = input.value.trim();
+      if (!prompt) return;
+      input.value = '';
+
+      appendAIChatBubble('user', prompt);
+
+      // If BYOK OpenAI-compatible key is configured, call external API directly from browser (works on GitHub Pages)
+      if (aiConfig.provider === 'openai' && aiConfig.key) {
+        try {
+          const res = await fetch(aiConfig.endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${aiConfig.key}`
+            },
+            body: JSON.stringify({
+              model: aiConfig.model,
+              messages: [
+                { role: 'system', content: 'You are Mammam AI, the assistant inside MammamPress CMS. Mammam (.mam) is a programming language like PHP using <?mam mam x = 1; each p in mam_loop("posts") { render mam_card(p.title, p.excerpt, p.category) } ?>.' },
+                { role: 'user', content: prompt }
+              ]
+            })
+          });
+          const data = await res.json();
+          const reply = data.choices?.[0]?.message?.content || 'Received empty response.';
+          appendAIChatBubble('assistant', reply);
+          return;
+        } catch (err) {
+          appendAIChatBubble('assistant', `API Fallback to Local Engine (${err.message})`);
+        }
+      }
+
+      // Smart Built-in Local Synthesis Engine (100% workable with zero API keys on GitHub Pages)
+      setTimeout(() => {
+        const lower = prompt.toLowerCase();
+        if (lower.includes('hero') || lower.includes('pricing') || lower.includes('block') || lower.includes('canvas')) {
+          addBlockToCanvas('hero');
+          if (lower.includes('pricing')) addBlockToCanvas('pricing');
+          appendAIChatBubble('assistant', `I've generated and injected the requested visual blocks onto your **Page Builder Canvas**! You can click any block to customize its text or drag to reorder.`);
+        } else if (lower.includes('php') || lower.includes('convert')) {
+          const sampleMam = `<?mam\n# Converted from WordPress PHP to Mammam\neach post in mam_loop("posts") {\n  render mam_card(post.title, post.excerpt, post.category)\n}\n?>`;
+          appendAIChatBubble('assistant', `Here is the clean **Mammam (.mam)** equivalent of a WordPress PHP loop:`, sampleMam);
+        } else if (lower.includes('post') || lower.includes('article') || lower.includes('blog')) {
+          const newTitle = 'AI-Drafted: Mastering the Mammam Language in 2026';
+          state.posts.unshift({
+            id: Date.now(),
+            title: newTitle,
+            author: 'Mammam AI',
+            category: 'AI Generated',
+            status: 'Published',
+            date: new Date().toISOString().split('T')[0],
+            excerpt: 'Synthesized directly by MammamPress AI Co-Pilot and automatically wired into mam_loop("posts").'
+          });
+          saveState();
+          if (state.currentRoute === 'builder' || state.currentRoute === 'posts') renderCurrentView();
+          appendAIChatBubble('assistant', `I published a new post titled **"${newTitle}"** to your CMS! Your Mammam loops have updated automatically.`);
+        } else {
+          const code = `<?mam\nmam greeting = "Hello from Mammam AI!"\nrender "<div class='p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold'>" + greeting + "</div>"\neach p in mam_loop("posts") {\n  render mam_card(p.title, p.excerpt, "AI Loop")\n}\n?>`;
+          appendAIChatBubble('assistant', `Here is a runnable **Mammam (.mam)** script tailored for your site:`, code);
+        }
+      }, 280);
+    }
+
+    function appendAIChatBubble(role, text, codeSnippet = null) {
+      const box = document.getElementById('ai-chat-messages');
+      const div = document.createElement('div');
+      div.className = role === 'user'
+        ? 'ml-8 p-3 rounded-xl text-white'
+        : 'mr-4 p-3 rounded-xl bg-gray-500/10 space-y-2';
+      if (role === 'user') div.style.background = 'var(--accent)';
+
+      let html = `<div class="leading-relaxed">${MammamEngine.escapeHtml(text).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</div>`;
+      if (codeSnippet) {
+        const encoded = encodeURIComponent(codeSnippet);
+        html += `
+          <pre class="p-2.5 rounded-lg bg-slate-950 text-emerald-300 font-mono text-[10px] overflow-x-auto">${MammamEngine.escapeHtml(codeSnippet)}</pre>
+          <div class="flex gap-1.5 pt-1">
+            <button onclick="applyAICodeToIDE(decodeURIComponent('${encoded}'))" class="px-2.5 py-1 rounded text-[10px] font-bold btn-accent">Open in Mammam IDE</button>
+            <button onclick="applyAICodeToCanvas(decodeURIComponent('${encoded}'))" class="px-2.5 py-1 rounded text-[10px] font-bold border" style="border-color: var(--card-border);">+ Add to Canvas</button>
+          </div>
+        `;
+      }
+      div.innerHTML = html;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function applyAICodeToIDE(code) {
+      state.ideCode = code.replace(/^<\?mam\s*|\s*\?>$/g, '');
+      saveState();
+      navigateTo('mammam-ide');
+      showToast('Loaded AI script into Mammam Studio!');
+    }
+
+    function applyAICodeToCanvas(code) {
+      state.canvasBlocks.push({
+        id: 'blk-' + Date.now(),
+        type: 'custom-mam',
+        heading: 'AI Generated Mammam Block',
+        mamCode: code.includes('<?mam') ? code : `<?mam\n${code}\n?>`
+      });
+      saveState();
+      navigateTo('builder');
+      showToast('Added AI block to Visual Canvas!');
+    }
+
+    /*************************************************************************
+     * 6. LIVE PREVIEW & GITHUB PAGES SINGLE-FILE BUNDLE EXPORTER
+     *************************************************************************/
+    function compileFullStandaloneHTML() {
+      const renderedBlocks = state.canvasBlocks.map(blk => `<section class="max-w-5xl mx-auto my-6 px-4">${renderBlockInnerHTML(blk)}</section>`).join('\n');
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${state.siteTitle}</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <style>:root { --accent: #2271b1; }</style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased">
+  <nav class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
+    <span class="font-extrabold text-lg">${state.siteTitle}</span>
+    <span class="text-xs font-mono px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300">Built with MammamPress</span>
+  </nav>
+  <main class="py-6">
+    ${renderedBlocks}
+  </main>
+  <footer class="text-center text-xs text-slate-500 py-8 border-t mt-12">
+    © ${new Date().getFullYear()} ${state.siteTitle} • Powered by Mammam Language & Hosted on GitHub Pages
+  </footer>
+</body>
+</html>`;
+    }
+
+    function openLiveSiteModal() {
+      const modal = document.getElementById('live-preview-modal');
+      const iframe = document.getElementById('live-preview-iframe');
+      iframe.srcdoc = compileFullStandaloneHTML();
+      modal.classList.remove('hidden');
+    }
+
+    function setPreviewWidth(w) {
+      document.getElementById('live-preview-iframe').style.width = w;
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function exportForGitHub() {
+      const htmlContent = compileFullStandaloneHTML();
+      const blob = new Blob([htmlContent], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Downloaded index.html ready for GitHub Pages!');
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold text-white flex items-center gap-2 transition-all duration-300';
+      toast.style.background = 'var(--admin-bg)';
+      toast.style.border = '1px solid var(--accent)';
+      toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i> <span>${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      setTheme(state.theme);
+      saveState();
+      navigateTo(state.currentRoute || 'builder');
+    });
+  </script>
+</body>
+</html>
